@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lilly Team Hub</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#f2f1ee;color:#111;min-height:100vh}
+
+/* NAV */
+.nav{background:#fff;border-bottom:1px solid rgba(0,0,0,0.09);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:58px;position:sticky;top:0;z-index:200;box-shadow:0 1px 6px rgba(0,0,0,0.04)}
+.brand{font-size:16px;font-weight:700;display:flex;align-items:center;gap:9px;letter-spacing:-.2px}
+.brand-icon{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#185FA5,#9B4DCA);display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+.nav-tabs{display:flex;gap:4px}
+.ntab{padding:7px 18px;border-radius:8px;font-size:14px;cursor:pointer;border:none;background:transparent;color:#777;transition:all .15s;font-family:inherit;font-weight:500}
+.ntab.on{background:#f0ede8;color:#111}
+.ntab:hover:not(.on){background:#f7f5f2}
+.admin-btn{font-size:13px;padding:7px 16px;border-radius:8px;border:1px solid rgba(0,0,0,0.15);background:transparent;cursor:pointer;color:#666;font-family:inherit;font-weight:500;transition:all .15s;display:flex;align-items:center;gap:6px}
+.admin-btn.on{background:#185FA5;color:#fff;border-color:#185FA5}
+
+/* PAGES */
+.pg{display:none;padding:2rem;max-width:960px;margin:0 auto}
+.pg.on{display:block}
+
+/* PAGE HEADER */
+.pg-head{margin-bottom:1.5rem}
+.pg-head h1{font-size:22px;font-weight:700;margin-bottom:4px}
+.pg-head p{font-size:14px;color:#888}
+
+/* UPDATE CARDS */
+.feed-list{display:flex;flex-direction:column;gap:12px}
+.upd-card{background:#fff;border:1px solid rgba(0,0,0,0.08);border-radius:14px;padding:1.1rem 1.4rem;transition:box-shadow .15s}
+.upd-card:hover{box-shadow:0 3px 12px rgba(0,0,0,0.07)}
+.upd-meta{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.tag{font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;letter-spacing:.02em}
+.tag-ann{background:#E6F1FB;color:#0C447C}
+.tag-mile{background:#EAF3DE;color:#1B7F4F}
+.tag-evt{background:#FAEEDA;color:#B85C00}
+.upd-date{font-size:12px;color:#aaa}
+.upd-title{font-size:15px;font-weight:600;margin-bottom:5px}
+.upd-body{font-size:14px;color:#666;line-height:1.65}
+
+/* NL DIRECTORY */
+.nl-filters{display:flex;gap:8px;margin-bottom:1.5rem;flex-wrap:wrap}
+.ftag{font-size:13px;padding:5px 16px;border-radius:999px;border:1px solid rgba(0,0,0,0.15);cursor:pointer;background:#fff;color:#666;font-family:inherit;font-weight:500;transition:all .15s}
+.ftag.on{background:#185FA5;color:#fff;border-color:#185FA5}
+.nl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+.nl-card{background:#fff;border:1px solid rgba(0,0,0,0.08);border-radius:16px;overflow:hidden;cursor:pointer;transition:all .18s}
+.nl-card:hover{box-shadow:0 6px 22px rgba(0,0,0,0.1);transform:translateY(-2px)}
+.nl-hdr{height:96px;display:flex;align-items:center;justify-content:center;font-size:36px;position:relative;overflow:hidden}
+.nl-hdr::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,0.08)}
+.nl-bdy{padding:1.1rem}
+.nl-issue{font-size:11px;font-weight:700;color:#185FA5;margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+.nl-title{font-size:15px;font-weight:600;margin-bottom:6px;line-height:1.3}
+.nl-preview{font-size:13px;color:#888;line-height:1.55;margin-bottom:10px}
+.nl-foot{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#aaa}
+.pub-badge{font-size:11px;padding:2px 9px;border-radius:999px;background:#EAF3DE;color:#1B7F4F;font-weight:700}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:2rem}
+.stat{background:#fff;border-radius:14px;padding:1.1rem 1.25rem;border:1px solid rgba(0,0,0,0.08);position:relative;overflow:hidden}
+.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.stat-nl::before{background:linear-gradient(90deg,#185FA5,#9B4DCA)}
+.stat-sub::before{background:linear-gradient(90deg,#1B7F4F,#185FA5)}
+.stat-upd::before{background:linear-gradient(90deg,#9B4DCA,#E8443A)}
+.stat-sent::before{background:linear-gradient(90deg,#B85C00,#E8443A)}
+.stat-label{font-size:12px;color:#999;margin-bottom:5px;margin-top:2px}
+.stat-val{font-size:26px;font-weight:700;line-height:1}
+.stat-sub-txt{font-size:12px;color:#bbb;margin-top:4px}
+
+/* ADMIN SECTIONS */
+.asec{background:#fff;border:1px solid rgba(0,0,0,0.08);border-radius:16px;padding:1.4rem;margin-bottom:1.5rem}
+.asec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.1rem}
+.asec-head h3{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.asec-head h3 .ico{font-size:17px}
+label{font-size:12px;color:#888;display:block;margin:10px 0 4px;font-weight:500}
+input[type=text],input[type=password],input[type=email],textarea,select{width:100%;padding:9px 12px;border-radius:9px;border:1px solid rgba(0,0,0,0.15);background:#fafaf8;color:#111;font-size:14px;font-family:inherit;transition:border-color .15s}
+input[type=text]:focus,textarea:focus,select:focus{outline:none;border-color:#185FA5;background:#fff}
+textarea{resize:vertical;min-height:80px;line-height:1.6}
+.btn{padding:9px 20px;border-radius:9px;border:1px solid rgba(0,0,0,0.15);background:#fff;cursor:pointer;font-size:13px;font-weight:600;color:#111;font-family:inherit;transition:all .15s}
+.btn:hover{background:#f2f1ee;border-color:rgba(0,0,0,0.25)}
+.btn-blue{background:#185FA5;color:#fff;border-color:#185FA5}
+.btn-blue:hover{background:#0C447C}
+.btn-purple{background:#7B2FBE;color:#fff;border-color:#7B2FBE}
+.btn-purple:hover{background:#5a1f8e}
+.btn-green{background:#1B7F4F;color:#fff;border-color:#1B7F4F}
+.btn-green:hover{background:#0f5535}
+.btn-row{display:flex;gap:8px;margin-top:1.1rem;flex-wrap:wrap;align-items:center}
+
+/* TEMPLATE BUILDER */
+.tpl-outer{background:#f7f5f2;border:1px dashed rgba(0,0,0,0.15);border-radius:12px;padding:1.1rem;margin-top:10px}
+.tpl-sec{background:#fff;border:1px solid rgba(0,0,0,0.08);border-radius:10px;padding:1rem;margin-bottom:10px}
+.tpl-sec:last-child{margin-bottom:0}
+.tpl-sec-head{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#888;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.tpl-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tpl-row-3{display:grid;grid-template-columns:80px 1fr;gap:10px}
+
+/* PIN */
+.pin-wrap{max-width:340px;margin:4rem auto;background:#fff;border:1px solid rgba(0,0,0,0.09);border-radius:20px;padding:2.5rem;text-align:center;box-shadow:0 4px 24px rgba(0,0,0,0.07)}
+.pin-wrap h2{font-size:20px;font-weight:700;margin-bottom:6px}
+.pin-wrap p{font-size:14px;color:#888;margin-bottom:2rem}
+.pin-input{text-align:center;font-size:26px;letter-spacing:10px;padding:12px;border-radius:10px;border:2px solid rgba(0,0,0,0.12);width:100%;font-family:monospace;transition:border-color .15s}
+.pin-input:focus{outline:none;border-color:#185FA5}
+.pin-err{color:#A32D2D;font-size:13px;margin-top:10px;display:none;font-weight:500}
+.pin-hint{font-size:12px;color:#bbb;margin-top:12px}
+
+/* NL READ MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:500;overflow-y:auto;padding:2rem 1rem;backdrop-filter:blur(3px)}
+.modal-bg.on{display:block}
+.modal-topbar{max-width:700px;margin:0 auto 12px;display:flex;justify-content:flex-end;gap:8px}
+.modal-topbar button{padding:7px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid rgba(255,255,255,0.25);color:#fff;background:rgba(255,255,255,0.12);font-family:inherit;transition:background .15s}
+.modal-topbar button:hover{background:rgba(255,255,255,0.22)}
+
+/* EMAIL COMPOSE MODAL */
+.emodal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:600;align-items:center;justify-content:center;backdrop-filter:blur(3px)}
+.emodal.on{display:flex}
+.emodal-box{background:#fff;border-radius:18px;padding:2rem;width:480px;max-width:94vw;box-shadow:0 8px 40px rgba(0,0,0,0.2)}
+.emodal-box h3{font-size:17px;font-weight:700;margin-bottom:1.1rem}
+.emodal-info{font-size:12px;color:#999;margin-top:8px;padding:8px 12px;background:#f7f5f2;border-radius:8px;line-height:1.6}
+
+/* ARCHIVE LIST */
+.arc-list{display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto}
+.arc-item{display:flex;align-items:center;padding:10px 14px;background:#f7f5f2;border-radius:9px;gap:10px}
+.arc-item-title{font-size:14px;font-weight:500;flex:1}
+.arc-item-date{font-size:12px;color:#aaa;flex-shrink:0}
+.arc-btn{font-size:12px;padding:3px 10px;border-radius:6px;border:none;cursor:pointer;font-family:inherit;font-weight:600;transition:all .15s}
+.arc-btn-view{background:#E6F1FB;color:#0C447C}
+.arc-btn-del{background:#FCEBEB;color:#A32D2D}
+.arc-btn:hover{opacity:.8}
+
+/* ANALYTICS */
+.ana-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ana-card{background:#f7f5f2;border-radius:10px;padding:1rem}
+.ana-label{font-size:12px;color:#888;margin-bottom:6px;font-weight:500}
+.ana-val{font-size:22px;font-weight:700}
+.ana-bar-wrap{height:6px;background:rgba(0,0,0,0.08);border-radius:3px;overflow:hidden;margin-top:8px}
+.ana-bar{height:100%;border-radius:3px;background:linear-gradient(90deg,#185FA5,#9B4DCA);transition:width .6s ease}
+
+/* SUBSCRIBER CHIPS */
+.sub-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;max-height:120px;overflow-y:auto}
+.chip{font-size:12px;padding:3px 10px;background:#E6F1FB;color:#0C447C;border-radius:999px;display:flex;align-items:center;gap:5px}
+.chip-del{cursor:pointer;color:#185FA5;font-size:14px;line-height:1}
+.chip-del:hover{color:#A32D2D}
+
+/* NEWSLETTER RENDERED */
+.nl-render{max-width:680px;margin:0 auto;border-radius:16px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,0.2)}
+.r-hero{background:linear-gradient(135deg,#185FA5 0%,#9B4DCA 55%,#E8443A 100%);padding:44px 40px 36px;position:relative;overflow:hidden}
+.r-hero::before{content:'';position:absolute;top:-70px;right:-70px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,0.07)}
+.r-hero::after{content:'';position:absolute;bottom:-50px;left:20px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,0.05)}
+.r-eyebrow{display:inline-block;background:rgba(255,255,255,0.2);color:#fff;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 13px;border-radius:999px;margin-bottom:14px}
+.r-title{font-size:34px;font-weight:800;color:#fff;line-height:1.15;margin-bottom:10px;position:relative;z-index:1}
+.r-title span{background:linear-gradient(90deg,#FFD700,#FFB347);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.r-sub{font-size:15px;color:rgba(255,255,255,.85);line-height:1.55;margin-bottom:20px;max-width:460px;position:relative;z-index:1}
+.r-meta{display:flex;gap:14px;align-items:center;position:relative;z-index:1}
+.r-date{font-size:13px;color:rgba(255,255,255,.65)}
+.r-pill{background:rgba(255,255,255,.15);color:#fff;font-size:12px;font-weight:600;padding:3px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.25)}
+.r-sec{padding:32px 40px;background:#fff}
+.r-sec-alt{padding:32px 40px;background:#fafaf8}
+.r-sec-label{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.r-sec-label::after{content:'';flex:1;height:2px;border-radius:1px}
+.rl-blue{color:#185FA5}.rl-blue::after{background:linear-gradient(90deg,#185FA5,transparent)}
+.rl-green{color:#1B7F4F}.rl-green::after{background:linear-gradient(90deg,#1B7F4F,transparent)}
+.rl-purple{color:#7B2FBE}.rl-purple::after{background:linear-gradient(90deg,#7B2FBE,transparent)}
+.rl-coral{color:#E8443A}.rl-coral::after{background:linear-gradient(90deg,#E8443A,transparent)}
+.rl-amber{color:#B85C00}.rl-amber::after{background:linear-gradient(90deg,#B85C00,transparent)}
+.r-feat{border-radius:14px;overflow:hidden;border:1px solid rgba(0,0,0,.08)}
+.r-feat-img{height:180px;display:flex;align-items:center;justify-content:center;font-size:60px}
+.r-feat-body{padding:22px;background:#fff}
+.r-feat-tag{display:inline-block;background:#E6F1FB;color:#185FA5;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:3px 9px;border-radius:6px;margin-bottom:8px}
+.r-feat-title{font-size:20px;font-weight:700;margin-bottom:8px;line-height:1.25;color:#111}
+.r-feat-text{font-size:14px;color:#555;line-height:1.7}
+.r-upd-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.r-upd{border-radius:12px;padding:16px;position:relative;overflow:hidden}
+.ruc1{background:linear-gradient(135deg,#E6F1FB,#cce0f5)}
+.ruc2{background:linear-gradient(135deg,#EAF3DE,#c8e6b0)}
+.ruc3{background:linear-gradient(135deg,#FAEEDA,#f5d49a)}
+.r-upd-icon{font-size:22px;margin-bottom:8px;display:block}
+.r-upd-title{font-size:13px;font-weight:700;color:#111;margin-bottom:4px;line-height:1.3}
+.r-upd-text{font-size:12px;color:#444;line-height:1.55}
+.r-spotlight{background:linear-gradient(135deg,#0F2027,#2C5364);border-radius:14px;padding:26px;display:flex;gap:20px;align-items:center}
+.r-avatar{width:74px;height:74px;border-radius:50%;background:linear-gradient(135deg,#FFD700,#FF6B6B);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff;flex-shrink:0;border:3px solid rgba(255,255,255,.2);text-transform:uppercase}
+.r-sp-badge{display:inline-block;background:rgba(255,215,0,.2);color:#FFD700;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:3px 10px;border-radius:999px;border:1px solid rgba(255,215,0,.3);margin-bottom:6px}
+.r-sp-name{font-size:18px;font-weight:700;color:#fff;margin-bottom:3px}
+.r-sp-role{font-size:12px;color:rgba(255,255,255,.6);margin-bottom:8px}
+.r-sp-quote{font-size:13px;color:rgba(255,255,255,.85);line-height:1.6;font-style:italic}
+.r-bites{display:flex;flex-direction:column;gap:9px}
+.r-bite{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:9px;background:#f7f5f2;border-left:3px solid transparent}
+.rb1{border-color:#185FA5}.rb2{border-color:#9B4DCA}.rb3{border-color:#E8443A}.rb4{border-color:#1B7F4F}
+.r-bite-text{font-size:13px;color:#333;line-height:1.55}
+.r-events{display:flex;flex-direction:column;gap:10px}
+.r-evt{display:flex;gap:14px;align-items:center;padding:12px 16px;border-radius:11px;border:1px solid rgba(0,0,0,.08);background:#fff}
+.r-dbox{background:linear-gradient(135deg,#185FA5,#9B4DCA);border-radius:9px;padding:7px 11px;text-align:center;flex-shrink:0;min-width:50px}
+.r-day{font-size:20px;font-weight:700;color:#fff;line-height:1}
+.r-mon{font-size:10px;font-weight:700;color:rgba(255,255,255,.8);text-transform:uppercase;letter-spacing:.05em}
+.r-evt-info{flex:1}
+.r-evt-title{font-size:13px;font-weight:600;color:#111;margin-bottom:2px}
+.r-evt-detail{font-size:12px;color:#888}
+.ebv{font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;flex-shrink:0}
+.ebv-virt{background:#EAF3DE;color:#1B7F4F}
+.ebv-inp{background:#E6F1FB;color:#185FA5}
+.r-footer{background:#111;padding:28px 40px;text-align:center}
+.r-flogo{font-size:17px;font-weight:700;color:#fff;margin-bottom:8px}
+.r-flogo span{background:linear-gradient(90deg,#185FA5,#9B4DCA);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.r-flinks{display:flex;justify-content:center;gap:18px;margin:10px 0;flex-wrap:wrap}
+.r-flinks a{color:rgba(255,255,255,.5);font-size:12px;text-decoration:none}
+.r-fdiv{height:1px;background:rgba(255,255,255,.1);margin:12px 0}
+.r-fine{font-size:11px;color:rgba(255,255,255,.3);line-height:1.6}
+
+/* SETTINGS */
+.settings-wrap{max-width:480px}
+.settings-sec{background:#fff;border:1px solid rgba(0,0,0,0.08);border-radius:16px;padding:1.4rem;margin-bottom:1.2rem}
+.settings-sec h3{font-size:15px;font-weight:700;margin-bottom:1rem}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(20px);background:#111;color:#fff;padding:11px 22px;border-radius:10px;font-size:13px;font-weight:500;opacity:0;transition:all .3s;pointer-events:none;z-index:999;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,0.25)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:3rem;background:#fff;border-radius:16px;border:1px solid rgba(0,0,0,0.08)}
+.empty-ico{font-size:36px;margin-bottom:10px}
+.empty-title{font-size:15px;font-weight:600;margin-bottom:5px}
+.empty-sub{font-size:13px;color:#aaa}
+
+/* DIVIDER */
+.divider{height:1px;background:rgba(0,0,0,0.07);margin:1rem 0}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="brand">
+    <div class="brand-icon">L</div>
+    Lilly Team Hub
+  </div>
+  <div class="nav-tabs">
+    <button class="ntab on" onclick="goPage('updates',this)">📣 Updates</button>
+    <button class="ntab" onclick="goPage('newsletters',this)">📰 Newsletters</button>
+  </div>
+  <button class="admin-btn" id="adminBtn" onclick="toggleAdmin()">⚙️ Admin</button>
+</nav>
+
+<!-- ═══ UPDATES PAGE ═══ -->
+<div class="pg on" id="pg-updates">
+  <div class="pg-head">
+    <h1>Team updates</h1>
+    <p>Latest announcements and milestones from the team</p>
+  </div>
+  <div class="feed-list" id="feed-list">
+    <div class="empty"><div class="empty-ico">📭</div><div class="empty-title">No updates yet</div><div class="empty-sub">Check back soon</div></div>
+  </div>
+</div>
+
+<!-- ═══ NEWSLETTERS PAGE ═══ -->
+<div class="pg" id="pg-newsletters">
+  <div class="pg-head">
+    <h1>Newsletter archive</h1>
+    <p>Browse all past issues</p>
+  </div>
+  <div class="nl-filters">
+    <button class="ftag on" onclick="filterNL('all',this)">All issues</button>
+    <button class="ftag" onclick="filterNL('2025',this)">2025</button>
+    <button class="ftag" onclick="filterNL('2024',this)">2024</button>
+    <button class="ftag" onclick="filterNL('2023',this)">2023</button>
+  </div>
+  <div class="nl-grid" id="nl-dir"></div>
+</div>
+
+<!-- ═══ ADMIN PAGE ═══ -->
+<div class="pg" id="pg-admin">
+
+  <!-- PIN WALL -->
+  <div id="pin-wall">
+    <div class="pin-wrap">
+      <div style="font-size:32px;margin-bottom:12px">🔐</div>
+      <h2>Admin access</h2>
+      <p>Enter the shared 4-digit PIN to manage the hub</p>
+      <input class="pin-input" type="password" maxlength="4" id="pinIn" placeholder="·  ·  ·  ·" oninput="chkPin(this.value)" autocomplete="off">
+      <div class="pin-err" id="pinErr">Incorrect PIN. Try again.</div>
+      <div class="pin-hint">Default PIN: 1234 — change it in Settings</div>
+    </div>
+  </div>
+
+  <!-- ADMIN PANEL -->
+  <div id="admin-panel" style="display:none">
+
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat stat-nl"><div class="stat-label">Newsletters</div><div class="stat-val" id="s-nl">0</div><div class="stat-sub-txt">published</div></div>
+      <div class="stat stat-sub"><div class="stat-label">Subscribers</div><div class="stat-val" id="s-sub">0</div><div class="stat-sub-txt">on list</div></div>
+      <div class="stat stat-upd"><div class="stat-label">Updates</div><div class="stat-val" id="s-upd">0</div><div class="stat-sub-txt">posted</div></div>
+      <div class="stat stat-sent"><div class="stat-label">Emails sent</div><div class="stat-val" id="s-sent">0</div><div class="stat-sub-txt">via Outlook</div></div>
+    </div>
+
+    <!-- ANALYTICS -->
+    <div class="asec">
+      <div class="asec-head"><h3><span class="ico">📊</span> Email analytics</h3></div>
+      <div class="ana-grid">
+        <div class="ana-card"><div class="ana-label">Emails sent (total)</div><div class="ana-val" id="a-sent">0</div></div>
+        <div class="ana-card"><div class="ana-label">Subscribers reached</div><div class="ana-val" id="a-recip">0</div></div>
+        <div class="ana-card"><div class="ana-label">Last sent</div><div class="ana-val" style="font-size:14px;margin-top:4px" id="a-last">—</div></div>
+        <div class="ana-card"><div class="ana-label">Newsletters published</div><div class="ana-val" id="a-nl">0</div></div>
+      </div>
+      <div style="font-size:12px;color:#bbb;margin-top:10px">📌 Open/click tracking requires a server. This hub tracks send counts locally.</div>
+    </div>
+
+    <!-- POST UPDATE -->
+    <div class="asec">
+      <div class="asec-head"><h3><span class="ico">📣</span> Post a team update</h3></div>
+      <label>Title</label><input type="text" id="upd-title" placeholder="e.g. Q2 Planning Kickoff">
+      <label>Body</label><textarea id="upd-body" placeholder="What's new with the team..."></textarea>
+      <label>Category</label>
+      <select id="upd-tag">
+        <option value="Announcement">📢 Announcement</option>
+        <option value="Milestone">🏆 Milestone</option>
+        <option value="Event">📅 Event</option>
+      </select>
+      <div class="btn-row">
+        <button class="btn btn-blue" onclick="postUpdate()">Publish update</button>
+      </div>
+    </div>
+
+    <!-- BUILD NEWSLETTER -->
+    <div class="asec">
+      <div class="asec-head"><h3><span class="ico">✉️</span> Build &amp; publish newsletter</h3></div>
+      <div class="tpl-outer">
+
+        <!-- HERO -->
+        <div class="tpl-sec">
+          <div class="tpl-sec-head">🎨 Hero banner</div>
+          <div class="tpl-row">
+            <div><label>Issue label</label><input type="text" id="t-eyebrow" placeholder="Lilly Team · Issue #6"></div>
+            <div><label>Edition title</label><input type="text" id="t-title" placeholder="June 2025 — Team Digest"></div>
+          </div>
+          <label>Tagline / subtitle</label><input type="text" id="t-sub" placeholder="Your monthly dose of team highlights and wins">
+          <div class="tpl-row" style="margin-top:0">
+            <div><label>Date</label><input type="text" id="t-date" placeholder="June 1, 2025"></div>
+            <div><label>Read time</label><input type="text" id="t-read" placeholder="5 min read"></div>
+          </div>
+        </div>
+
+        <!-- FEATURE -->
+        <div class="tpl-sec">
+          <div class="tpl-sec-head">⭐ Feature story</div>
+          <div class="tpl-row">
+            <div><label>Category tag</label><input type="text" id="t-ftag" placeholder="Innovation"></div>
+            <div><label>Hero emoji</label><input type="text" id="t-femo" placeholder="🚀"></div>
+          </div>
+          <label>Headline</label><input type="text" id="t-ftitle" placeholder="Big story headline...">
+          <label>Body text</label><textarea id="t-fbody" placeholder="Tell the full story here..."></textarea>
+        </div>
+
+        <!-- UPDATE CARDS -->
+        <div class="tpl-sec">
+          <div class="tpl-sec-head">📦 Team update cards (3)</div>
+          <div id="upd-cards-b">
+            <div class="tpl-row" style="margin-bottom:4px">
+              <div><label>Card 1 emoji</label><input type="text" class="uc-ico" placeholder="📈"></div>
+              <div><label>Card 1 title</label><input type="text" class="uc-title" placeholder="Update title"></div>
+            </div>
+            <label>Card 1 text</label><input type="text" class="uc-text" placeholder="Brief description..." style="margin-bottom:12px">
+            <div class="tpl-row" style="margin-bottom:4px">
+              <div><label>Card 2 emoji</label><input type="text" class="uc-ico" placeholder="👋"></div>
+              <div><label>Card 2 title</label><input type="text" class="uc-title" placeholder="Update title"></div>
+            </div>
+            <label>Card 2 text</label><input type="text" class="uc-text" placeholder="Brief description..." style="margin-bottom:12px">
+            <div class="tpl-row" style="margin-bottom:4px">
+              <div><label>Card 3 emoji</label><input type="text" class="uc-ico" placeholder="🏆"></div>
+              <div><label>Card 3 title</label><input type="text" class="uc-title" placeholder="Update title"></div>
+            </div>
+            <label>Card 3 text</label><input type="text" class="uc-text" placeholder="Brief description...">
+          </div>
+        </div>
+
+        <!-- SPOTLIGHT -->
+        <div class="tpl-sec">
+          <div class="tpl-sec-head">🌟 People spotlight</div>
+          <div class="tpl-row">
+            <div><label>Full name</label><input type="text" id="sp-name" placeholder="Anjali Kumar"></div>
+            <div><label>Initials (avatar)</label><input type="text" id="sp-init" placeholder="AK" maxlength="2"></div>
+          </div>
+          <label>Role &amp; location</label><input type="text" id="sp-role" placeholder="Senior Associate · Chennai">
+          <label>Quote</label><textarea id="sp-quote" placeholder="Their inspiring quote..."></textarea>
+        </div>
+
+        <!-- BITES -->
+        <div class="tpl-sec">
+          <div class="tpl-sec-head">⚡ Quick announcements</div>
+          <label>Announcement 1</label><input type="text" class="bite-in" placeholder="Policy update: New hybrid guidelines effective May 1.">
+          <label>Announcement 2</label><input type="text" class="bite-in" placeholder="Reminder: Q2 goal forms due May 15 via Workday.">
+          <label>Announcement 3</label><input type="text" class="bite-in" placeholder="Shoutout: Chennai team for flawless April delivery! 👏">
+          <label>Announcement 4</label><input type="text" class="bite-in" placeholder="Optional fourth announcement...">
+        </div>
+
+        <!-- EVENTS -->
+        <div class="tpl-sec">
+          <div class="tpl-sec-head">📅 Upcoming events (up to 3)</div>
+          <div id="events-b">
+            <div class="tpl-row" style="margin-bottom:4px">
+              <div><label>Date (DD Mon)</label><input type="text" class="ev-date" placeholder="08 May"></div>
+              <div><label>Type</label><select class="ev-type"><option>Virtual</option><option>In person</option></select></div>
+            </div>
+            <div class="tpl-row" style="margin-bottom:12px">
+              <div><label>Event title</label><input type="text" class="ev-title" placeholder="Town Hall — Q2 Kickoff"></div>
+              <div><label>Time &amp; location</label><input type="text" class="ev-detail" placeholder="10:00 AM IST · Teams"></div>
+            </div>
+            <div class="tpl-row" style="margin-bottom:4px">
+              <div><label>Date</label><input type="text" class="ev-date" placeholder="15 May"></div>
+              <div><label>Type</label><select class="ev-type"><option>Virtual</option><option>In person</option></select></div>
+            </div>
+            <div class="tpl-row" style="margin-bottom:12px">
+              <div><label>Event title</label><input type="text" class="ev-title" placeholder="Lunch &amp; Learn"></div>
+              <div><label>Time &amp; location</label><input type="text" class="ev-detail" placeholder="12:30 PM IST · Chennai Office"></div>
+            </div>
+            <div class="tpl-row" style="margin-bottom:4px">
+              <div><label>Date</label><input type="text" class="ev-date" placeholder="22 May"></div>
+              <div><label>Type</label><select class="ev-type"><option>Virtual</option><option>In person</option></select></div>
+            </div>
+            <div class="tpl-row">
+              <div><label>Event title</label><input type="text" class="ev-title" placeholder="Workshop"></div>
+              <div><label>Time &amp; location</label><input type="text" class="ev-detail" placeholder="9:00 AM IST · Teams"></div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end tpl-outer -->
+      <div class="btn-row">
+        <button class="btn btn-blue" onclick="previewNL()">👁 Preview</button>
+        <button class="btn btn-purple" onclick="publishNL()">📂 Save to archive</button>
+      </div>
+    </div>
+
+    <!-- SUBSCRIBERS + SEND -->
+    <div class="asec">
+      <div class="asec-head"><h3><span class="ico">📧</span> Subscribers &amp; send email</h3></div>
+      <label>Add emails (comma separated)</label>
+      <textarea id="sub-input" placeholder="alice@lilly.com, bob@lilly.com, carol@lilly.com..."></textarea>
+      <div class="btn-row">
+        <button class="btn btn-green" onclick="saveSubs()">💾 Save subscribers</button>
+        <button class="btn btn-blue" onclick="openEmailModal()">📤 Send via Outlook</button>
+      </div>
+      <div class="sub-chips" id="sub-chips"></div>
+    </div>
+
+    <!-- ARCHIVE -->
+    <div class="asec">
+      <div class="asec-head"><h3><span class="ico">🗂️</span> Newsletter archive</h3></div>
+      <div class="arc-list" id="arc-list">
+        <div style="font-size:13px;color:#bbb;padding:6px 2px">No newsletters published yet.</div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="asec">
+      <div class="asec-head"><h3><span class="ico">⚙️</span> Settings</h3></div>
+      <div class="settings-wrap">
+        <label>Team / hub name</label><input type="text" id="set-name" placeholder="Lilly Team Hub">
+        <label>Change admin PIN</label>
+        <div class="tpl-row">
+          <div><input type="password" id="set-pin-cur" placeholder="Current PIN" maxlength="4"></div>
+          <div><input type="password" id="set-pin-new" placeholder="New PIN (4 digits)" maxlength="4"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-blue" onclick="saveSettings()">Save settings</button>
+          <button class="btn" style="color:#A32D2D;border-color:rgba(163,45,45,0.3)" onclick="clearAllData()">🗑 Clear all data</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end admin-panel -->
+</div><!-- end pg-admin -->
+
+<!-- ═══ NL PREVIEW MODAL ═══ -->
+<div class="modal-bg" id="nl-modal">
+  <div class="modal-topbar">
+    <button onclick="copyNLHTML()">📋 Copy HTML for Outlook</button>
+    <button onclick="openEmailFromModal()">📤 Send via Outlook</button>
+    <button onclick="closeModal()">✕ Close</button>
+  </div>
+  <div id="nl-rendered"></div>
+</div>
+
+<!-- ═══ EMAIL COMPOSE MODAL ═══ -->
+<div class="emodal" id="emodal">
+  <div class="emodal-box">
+    <h3>📤 Send newsletter via Outlook</h3>
+    <label>Email subject</label><input type="text" id="em-subject" placeholder="Newsletter: May 2025 — Team Digest">
+    <label>Recipients (BCC)</label><textarea id="em-to" style="min-height:80px" placeholder="Will auto-fill from subscriber list..."></textarea>
+    <div class="emodal-info">
+      ℹ️ Clicking "Open in Outlook" will launch Outlook with all recipients in BCC and the newsletter subject pre-filled.<br><br>
+      To send the <strong>full designed newsletter</strong> in the email body:<br>
+      1. Click "Open in Outlook" to start the email<br>
+      2. Go back here → click <strong>"Copy HTML"</strong><br>
+      3. In Outlook, paste into the body (Ctrl+V)<br>
+      The full design will appear in the email.
+    </div>
+    <div class="btn-row" style="margin-top:1.1rem">
+      <button class="btn btn-blue" onclick="doSendOutlook()">📧 Open in Outlook</button>
+      <button class="btn btn-purple" onclick="copyNLHTMLEmail()">📋 Copy newsletter HTML</button>
+      <button class="btn" onclick="closeEmailModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────
+const STORAGE_KEY = 'lilly-hub-local-v1';
+let PIN = '1234';
+let hubName = 'Lilly Team Hub';
+let currentNLHTML = '';
+
+const gradients = [
+  'linear-gradient(135deg,#185FA5,#9B4DCA)',
+  'linear-gradient(135deg,#1B7F4F,#185FA5)',
+  'linear-gradient(135deg,#E8443A,#9B4DCA)',
+  'linear-gradient(135deg,#B85C00,#E8443A)',
+  'linear-gradient(135deg,#0F2027,#9B4DCA)',
+  'linear-gradient(135deg,#185FA5,#1B7F4F)'
+];
+
+let state = {
+  updates: [],
+  newsletters: [],
+  subscribers: [],
+  emailsSent: 0,
+  totalRecipients: 0,
+  lastSent: null
+};
+
+// ─── PERSIST ─────────────────────────────────────────────
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({state, PIN, hubName})); } catch(e){}
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      state = d.state || state;
+      PIN = d.PIN || PIN;
+      hubName = d.hubName || hubName;
+    }
+  } catch(e) {}
+  render();
+}
+
+// ─── RENDER ──────────────────────────────────────────────
+function render() {
+  renderFeed();
+  renderDir();
+  renderStats();
+  renderSubChips();
+  renderArchive();
+  renderAnalytics();
+  document.querySelector('.brand').innerHTML = `<div class="brand-icon">L</div>${hubName}`;
+}
+
+function renderFeed() {
+  const el = document.getElementById('feed-list');
+  if (!state.updates.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-ico">📭</div><div class="empty-title">No updates yet</div><div class="empty-sub">Admins can post updates from the Admin panel</div></div>';
+    return;
+  }
+  const tagClass = {Announcement:'tag-ann', Milestone:'tag-mile', Event:'tag-evt'};
+  el.innerHTML = [...state.updates].reverse().map(u => `
+    <div class="upd-card">
+      <div class="upd-meta">
+        <span class="tag ${tagClass[u.tag]||'tag-ann'}">${u.tag}</span>
+        <span class="upd-date">${u.date}</span>
+      </div>
+      <div class="upd-title">${esc(u.title)}</div>
+      <div class="upd-body">${esc(u.body)}</div>
+    </div>`).join('');
+}
+
+let nlFilter = 'all';
+function filterNL(f, el) {
+  nlFilter = f;
+  document.querySelectorAll('.ftag').forEach(t => t.classList.remove('on'));
+  el.classList.add('on');
+  renderDir();
+}
+
+function renderDir() {
+  const el = document.getElementById('nl-dir');
+  let items = [...state.newsletters].reverse();
+  if (nlFilter !== 'all') items = items.filter(n => n.date && n.date.includes(nlFilter));
+  if (!items.length) {
+    el.innerHTML = '<div class="empty" style="grid-column:1/-1"><div class="empty-ico">📰</div><div class="empty-title">No newsletters yet</div><div class="empty-sub">Published newsletters will appear here</div></div>';
+    return;
+  }
+  el.innerHTML = items.map(n => `
+    <div class="nl-card" onclick="openNL(${n.id})">
+      <div class="nl-hdr" style="background:${n.gradient}">${n.emoji||'📰'}</div>
+      <div class="nl-bdy">
+        <div class="nl-issue">${esc(n.issue)}</div>
+        <div class="nl-title">${esc(n.title)}</div>
+        <div class="nl-preview">${esc(n.preview)}</div>
+        <div class="nl-foot"><span>${esc(n.date)}</span><span class="pub-badge">Published</span></div>
+      </div>
+    </div>`).join('');
+}
+
+function renderStats() {
+  document.getElementById('s-nl').textContent = state.newsletters.length;
+  document.getElementById('s-sub').textContent = state.subscribers.length;
+  document.getElementById('s-upd').textContent = state.updates.length;
+  document.getElementById('s-sent').textContent = state.emailsSent || 0;
+}
+
+function renderAnalytics() {
+  document.getElementById('a-sent').textContent = state.emailsSent || 0;
+  document.getElementById('a-recip').textContent = state.totalRecipients || 0;
+  document.getElementById('a-last').textContent = state.lastSent || '—';
+  document.getElementById('a-nl').textContent = state.newsletters.length;
+}
+
+function renderSubChips() {
+  const el = document.getElementById('sub-chips');
+  el.innerHTML = state.subscribers.map((e,i) => `
+    <div class="chip">${esc(e)}<span class="chip-del" onclick="removeSub(${i})">×</span></div>`).join('');
+}
+
+function renderArchive() {
+  const el = document.getElementById('arc-list');
+  if (!state.newsletters.length) {
+    el.innerHTML = '<div style="font-size:13px;color:#bbb;padding:6px 2px">No newsletters published yet.</div>';
+    return;
+  }
+  el.innerHTML = [...state.newsletters].reverse().map(n => `
+    <div class="arc-item">
+      <span class="arc-item-title">${esc(n.title)}</span>
+      <span class="arc-item-date">${esc(n.date)}</span>
+      <button class="arc-btn arc-btn-view" onclick="openNL(${n.id})">View</button>
+      <button class="arc-btn arc-btn-del" onclick="deleteNL(${n.id})">Delete</button>
+    </div>`).join('');
+}
+
+// ─── UPDATES ─────────────────────────────────────────────
+function postUpdate() {
+  const t = document.getElementById('upd-title').value.trim();
+  const b = document.getElementById('upd-body').value.trim();
+  const tag = document.getElementById('upd-tag').value.replace(/^[^ ]+ /, '');
+  if (!t || !b) { toast('Please fill in title and body.'); return; }
+  state.updates.push({
+    id: Date.now(), title: t, body: b, tag,
+    date: fmtDate(new Date())
+  });
+  save();
+  document.getElementById('upd-title').value = '';
+  document.getElementById('upd-body').value = '';
+  renderFeed(); renderStats();
+  toast('✅ Update published!');
+}
+
+// ─── NEWSLETTER BUILD ─────────────────────────────────────
+function getFormData() {
+  const icos = [...document.querySelectorAll('.uc-ico')].map(i => i.value || '📌');
+  const utitles = [...document.querySelectorAll('.uc-title')].map(i => i.value || 'Update');
+  const utexts = [...document.querySelectorAll('.uc-text')].map(i => i.value || '');
+  const bites = [...document.querySelectorAll('.bite-in')].map(i => i.value).filter(v => v.trim());
+  const evDates = [...document.querySelectorAll('.ev-date')].map(i => i.value);
+  const evTitles = [...document.querySelectorAll('.ev-title')].map(i => i.value);
+  const evDetails = [...document.querySelectorAll('.ev-detail')].map(i => i.value);
+  const evTypes = [...document.querySelectorAll('.ev-type')].map(i => i.value);
+  return {
+    eyebrow: document.getElementById('t-eyebrow').value || 'Lilly Team',
+    title: document.getElementById('t-title').value || 'Team Digest',
+    sub: document.getElementById('t-sub').value || 'Your monthly highlights.',
+    date: document.getElementById('t-date').value || fmtDate(new Date()),
+    read: document.getElementById('t-read').value || '5 min read',
+    ftag: document.getElementById('t-ftag').value || 'Feature',
+    femo: document.getElementById('t-femo').value || '🚀',
+    ftitle: document.getElementById('t-ftitle').value || 'Feature story headline',
+    fbody: document.getElementById('t-fbody').value || '',
+    icos, utitles, utexts,
+    spName: document.getElementById('sp-name').value || 'Team Member',
+    spInit: document.getElementById('sp-init').value || 'TM',
+    spRole: document.getElementById('sp-role').value || 'Role · Location',
+    spQuote: document.getElementById('sp-quote').value || '',
+    bites, evDates, evTitles, evDetails, evTypes
+  };
+}
+
+function buildNLHTML(d) {
+  const biteColors = ['rb1','rb2','rb3','rb4'];
+  const bitesHTML = d.bites.map((b,i) => {
+    const ci = b.indexOf(':');
+    const label = ci > -1 ? b.slice(0, ci) : b;
+    const rest = ci > -1 ? b.slice(ci+1).trim() : '';
+    return `<div class="r-bite ${biteColors[i%4]}"><div class="r-bite-text"><strong>${esc(label)}${rest?':':''}</strong>${rest ? ' '+esc(rest) : ''}</div></div>`;
+  }).join('');
+
+  const evHTML = d.evDates.map((dt,i) => {
+    if (!dt || !d.evTitles[i]) return '';
+    const parts = dt.trim().split(' ');
+    const day = parts[0]||dt; const mon = parts[1]||'';
+    const virt = d.evTypes[i] === 'Virtual';
+    return `<div class="r-evt">
+      <div class="r-dbox"><div class="r-day">${esc(day)}</div><div class="r-mon">${esc(mon)}</div></div>
+      <div class="r-evt-info"><div class="r-evt-title">${esc(d.evTitles[i])}</div><div class="r-evt-detail">${esc(d.evDetails[i]||'')}</div></div>
+      <span class="ebv ${virt?'ebv-virt':'ebv-inp'}">${virt?'Virtual':'In person'}</span>
+    </div>`;
+  }).join('');
+
+  const updCards = d.icos.map((ico,i) => `
+    <div class="r-upd ruc${i+1}">
+      <span class="r-upd-icon">${ico}</span>
+      <div class="r-upd-title">${esc(d.utitles[i])}</div>
+      <div class="r-upd-text">${esc(d.utexts[i])}</div>
+    </div>`).join('');
+
+  const titleParts = d.title.split('—');
+  const titleMain = esc(titleParts[0].trim());
+  const titleSub = titleParts[1] ? `<br><span>${esc(titleParts[1].trim())}</span>` : '';
+
+  return `<div class="nl-render">
+  <div class="r-hero">
+    <div class="r-eyebrow">${esc(d.eyebrow)}</div>
+    <div class="r-title">${titleMain}${titleSub}</div>
+    <div class="r-sub">${esc(d.sub)}</div>
+    <div class="r-meta"><span class="r-date">${esc(d.date)}</span><span class="r-pill">${esc(d.read)}</span></div>
+  </div>
+  <div class="r-sec">
+    <div class="r-sec-label rl-blue">Feature story</div>
+    <div class="r-feat">
+      <div class="r-feat-img" style="background:linear-gradient(135deg,#185FA5,#9B4DCA)">${d.femo}</div>
+      <div class="r-feat-body">
+        <span class="r-feat-tag">${esc(d.ftag)}</span>
+        <div class="r-feat-title">${esc(d.ftitle)}</div>
+        <div class="r-feat-text">${esc(d.fbody)}</div>
+      </div>
+    </div>
+  </div>
+  <div class="r-sec">
+    <div class="r-sec-label rl-green">Team updates</div>
+    <div class="r-upd-grid">${updCards}</div>
+  </div>
+  <div class="r-sec">
+    <div class="r-sec-label rl-purple">People spotlight</div>
+    <div class="r-spotlight">
+      <div class="r-avatar">${esc(d.spInit)}</div>
+      <div>
+        <span class="r-sp-badge">Employee of the month</span>
+        <div class="r-sp-name">${esc(d.spName)}</div>
+        <div class="r-sp-role">${esc(d.spRole)}</div>
+        ${d.spQuote ? `<div class="r-sp-quote">"${esc(d.spQuote)}"</div>` : ''}
+      </div>
+    </div>
+  </div>
+  <div class="r-sec-alt">
+    <div class="r-sec-label rl-coral" style="padding:0">Quick announcements</div>
+    <div class="r-bites">${bitesHTML || '<div style="color:#bbb;font-size:13px">No announcements added.</div>'}</div>
+  </div>
+  <div class="r-sec">
+    <div class="r-sec-label rl-amber">Upcoming events</div>
+    <div class="r-events">${evHTML || '<div style="color:#bbb;font-size:13px">No events added.</div>'}</div>
+  </div>
+  <div class="r-footer">
+    <div class="r-flogo">Lilly <span>Team Hub</span></div>
+    <div class="r-flinks"><a href="#">View in browser</a><a href="#">Archive</a><a href="#">Unsubscribe</a></div>
+    <div class="r-fdiv"></div>
+    <div class="r-fine">You're receiving this as part of the ${esc(hubName)} newsletter.<br>Eli Lilly and Company · Indianapolis, IN 46285</div>
+  </div>
+</div>`;
+}
+
+function previewNL() {
+  const d = getFormData();
+  currentNLHTML = buildNLHTML(d);
+  document.getElementById('nl-rendered').innerHTML = currentNLHTML;
+  document.getElementById('nl-modal').classList.add('on');
+}
+
+function publishNL() {
+  const d = getFormData();
+  if (!d.title || d.title === 'Team Digest') {
+    toast('Please enter an edition title before publishing.'); return;
+  }
+  const html = buildNLHTML(d);
+  const issue = `Issue #${state.newsletters.length + 1}`;
+  const grad = gradients[state.newsletters.length % gradients.length];
+  state.newsletters.push({
+    id: Date.now(), title: d.title, preview: d.sub,
+    date: d.date, issue, gradient: grad, emoji: d.femo, html
+  });
+  save();
+  renderDir(); renderStats(); renderArchive(); renderAnalytics();
+  toast('📂 Newsletter saved to archive!');
+}
+
+function deleteNL(id) {
+  if (!confirm('Delete this newsletter? This cannot be undone.')) return;
+  state.newsletters = state.newsletters.filter(n => n.id !== id);
+  save(); renderDir(); renderStats(); renderArchive(); renderAnalytics();
+  toast('Newsletter deleted.');
+}
+
+function openNL(id) {
+  const nl = state.newsletters.find(n => n.id === id);
+  if (!nl) return;
+  currentNLHTML = nl.html || `<div class="nl-render"><div class="r-hero"><div class="r-eyebrow">${esc(nl.issue)}</div><div class="r-title">${esc(nl.title)}</div><div class="r-sub">${esc(nl.preview)}</div></div></div>`;
+  document.getElementById('nl-rendered').innerHTML = currentNLHTML;
+  document.getElementById('nl-modal').classList.add('on');
+}
+
+function closeModal() { document.getElementById('nl-modal').classList.remove('on'); }
+
+// ─── EMAIL ────────────────────────────────────────────────
+function openEmailModal() {
+  if (!state.newsletters.length) { toast('No newsletters to send. Publish one first.'); return; }
+  const latest = state.newsletters[state.newsletters.length - 1];
+  document.getElementById('em-subject').value = `Newsletter: ${latest.title}`;
+  document.getElementById('em-to').value = state.subscribers.join('; ');
+  document.getElementById('emodal').classList.add('on');
+}
+
+function openEmailFromModal() {
+  const latest = state.newsletters[state.newsletters.length - 1];
+  if (!latest) return;
+  document.getElementById('em-subject').value = `Newsletter: ${latest.title}`;
+  document.getElementById('em-to').value = state.subscribers.join('; ');
+  closeModal();
+  document.getElementById('emodal').classList.add('on');
+}
+
+function closeEmailModal() { document.getElementById('emodal').classList.remove('on'); }
+
+function doSendOutlook() {
+  const subj = encodeURIComponent(document.getElementById('em-subject').value);
+  const bcc = encodeURIComponent(document.getElementById('em-to').value);
+  const body = encodeURIComponent('Please paste the newsletter HTML below this line after copying it.\n\n---\n\n');
+  window.location.href = `mailto:?bcc=${bcc}&subject=${subj}&body=${body}`;
+  state.emailsSent = (state.emailsSent || 0) + 1;
+  state.totalRecipients = (state.totalRecipients || 0) + state.subscribers.length;
+  state.lastSent = fmtDate(new Date());
+  save();
+  closeEmailModal();
+  renderStats(); renderAnalytics();
+  toast('📧 Outlook is opening with your email!');
+}
+
+function copyNLHTML() {
+  if (!currentNLHTML) { toast('No newsletter to copy.'); return; }
+  const full = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>${getInlineStyles()}</style></head><body style="margin:0;padding:20px;background:#f2f1ee;">${currentNLHTML}</body></html>`;
+  navigator.clipboard.writeText(full).then(() => toast('📋 HTML copied! Paste into Outlook email body.'));
+}
+
+function copyNLHTMLEmail() {
+  const latest = state.newsletters[state.newsletters.length - 1];
+  if (!latest || !latest.html) { toast('No newsletter HTML found.'); return; }
+  const full = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>${getInlineStyles()}</style></head><body style="margin:0;padding:20px;background:#f2f1ee;">${latest.html}</body></html>`;
+  navigator.clipboard.writeText(full).then(() => toast('📋 HTML copied! Paste into Outlook email body.'));
+}
+
+function getInlineStyles() {
+  return `*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+.nl-render{max-width:680px;margin:0 auto;border-radius:16px;overflow:hidden}
+.r-hero{background:linear-gradient(135deg,#185FA5 0%,#9B4DCA 55%,#E8443A 100%);padding:44px 40px 36px}
+.r-eyebrow{display:inline-block;background:rgba(255,255,255,.2);color:#fff;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 13px;border-radius:999px;margin-bottom:14px}
+.r-title{font-size:34px;font-weight:800;color:#fff;line-height:1.15;margin-bottom:10px}
+.r-title span{color:#FFD700}
+.r-sub{font-size:15px;color:rgba(255,255,255,.85);line-height:1.55;margin-bottom:20px}
+.r-meta{display:flex;gap:14px;align-items:center}
+.r-date{font-size:13px;color:rgba(255,255,255,.65)}
+.r-pill{background:rgba(255,255,255,.15);color:#fff;font-size:12px;font-weight:600;padding:3px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.25)}
+.r-sec{padding:32px 40px;background:#fff}
+.r-sec-alt{padding:32px 40px;background:#fafaf8}
+.r-sec-label{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;margin-bottom:18px}
+.rl-blue{color:#185FA5}.rl-green{color:#1B7F4F}.rl-purple{color:#7B2FBE}.rl-coral{color:#E8443A}.rl-amber{color:#B85C00}
+.r-feat{border-radius:14px;overflow:hidden;border:1px solid rgba(0,0,0,.08)}
+.r-feat-img{height:180px;display:flex;align-items:center;justify-content:center;font-size:60px;background:linear-gradient(135deg,#185FA5,#9B4DCA)}
+.r-feat-body{padding:22px;background:#fff}
+.r-feat-tag{display:inline-block;background:#E6F1FB;color:#185FA5;font-size:11px;font-weight:700;text-transform:uppercase;padding:3px 9px;border-radius:6px;margin-bottom:8px}
+.r-feat-title{font-size:20px;font-weight:700;margin-bottom:8px;line-height:1.25;color:#111}
+.r-feat-text{font-size:14px;color:#555;line-height:1.7}
+.r-upd-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.r-upd{border-radius:12px;padding:16px}
+.ruc1{background:linear-gradient(135deg,#E6F1FB,#cce0f5)}
+.ruc2{background:linear-gradient(135deg,#EAF3DE,#c8e6b0)}
+.ruc3{background:linear-gradient(135deg,#FAEEDA,#f5d49a)}
+.r-upd-icon{font-size:22px;margin-bottom:8px;display:block}
+.r-upd-title{font-size:13px;font-weight:700;color:#111;margin-bottom:4px}
+.r-upd-text{font-size:12px;color:#444;line-height:1.55}
+.r-spotlight{background:linear-gradient(135deg,#0F2027,#2C5364);border-radius:14px;padding:26px;display:flex;gap:20px;align-items:center}
+.r-avatar{width:74px;height:74px;border-radius:50%;background:linear-gradient(135deg,#FFD700,#FF6B6B);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff;flex-shrink:0;border:3px solid rgba(255,255,255,.2)}
+.r-sp-badge{display:inline-block;background:rgba(255,215,0,.2);color:#FFD700;font-size:11px;font-weight:700;text-transform:uppercase;padding:3px 10px;border-radius:999px;border:1px solid rgba(255,215,0,.3);margin-bottom:6px}
+.r-sp-name{font-size:18px;font-weight:700;color:#fff;margin-bottom:3px}
+.r-sp-role{font-size:12px;color:rgba(255,255,255,.6);margin-bottom:8px}
+.r-sp-quote{font-size:13px;color:rgba(255,255,255,.85);line-height:1.6;font-style:italic}
+.r-bites{display:flex;flex-direction:column;gap:9px}
+.r-bite{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:9px;background:#f7f5f2;border-left:3px solid transparent}
+.rb1{border-color:#185FA5}.rb2{border-color:#9B4DCA}.rb3{border-color:#E8443A}.rb4{border-color:#1B7F4F}
+.r-bite-text{font-size:13px;color:#333;line-height:1.55}
+.r-events{display:flex;flex-direction:column;gap:10px}
+.r-evt{display:flex;gap:14px;align-items:center;padding:12px 16px;border-radius:11px;border:1px solid rgba(0,0,0,.08);background:#fff}
+.r-dbox{background:linear-gradient(135deg,#185FA5,#9B4DCA);border-radius:9px;padding:7px 11px;text-align:center;min-width:50px}
+.r-day{font-size:20px;font-weight:700;color:#fff;line-height:1}
+.r-mon{font-size:10px;font-weight:700;color:rgba(255,255,255,.8);text-transform:uppercase}
+.r-evt-info{flex:1}
+.r-evt-title{font-size:13px;font-weight:600;color:#111;margin-bottom:2px}
+.r-evt-detail{font-size:12px;color:#888}
+.ebv{font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px}
+.ebv-virt{background:#EAF3DE;color:#1B7F4F}
+.ebv-inp{background:#E6F1FB;color:#185FA5}
+.r-footer{background:#111;padding:28px 40px;text-align:center}
+.r-flogo{font-size:17px;font-weight:700;color:#fff;margin-bottom:8px}
+.r-flinks{display:flex;justify-content:center;gap:18px;margin:10px 0;flex-wrap:wrap}
+.r-flinks a{color:rgba(255,255,255,.5);font-size:12px;text-decoration:none}
+.r-fdiv{height:1px;background:rgba(255,255,255,.1);margin:12px 0}
+.r-fine{font-size:11px;color:rgba(255,255,255,.3);line-height:1.6}`;
+}
+
+// ─── SUBSCRIBERS ──────────────────────────────────────────
+function saveSubs() {
+  const val = document.getElementById('sub-input').value;
+  const newEmails = val.split(/[,\n]/).map(e => e.trim().toLowerCase()).filter(e => e.includes('@'));
+  const merged = [...new Set([...state.subscribers, ...newEmails])];
+  state.subscribers = merged;
+  save();
+  document.getElementById('sub-input').value = '';
+  renderSubChips(); renderStats();
+  toast(`✅ ${newEmails.length} subscriber(s) added. Total: ${state.subscribers.length}`);
+}
+
+function removeSub(i) {
+  state.subscribers.splice(i, 1);
+  save(); renderSubChips(); renderStats();
+}
+
+// ─── SETTINGS ─────────────────────────────────────────────
+function saveSettings() {
+  const newName = document.getElementById('set-name').value.trim();
+  const curPin = document.getElementById('set-pin-cur').value;
+  const newPin = document.getElementById('set-pin-new').value;
+  if (newName) hubName = newName;
+  if (newPin) {
+    if (curPin !== PIN) { toast('Current PIN is incorrect.'); return; }
+    if (!/^\d{4}$/.test(newPin)) { toast('New PIN must be exactly 4 digits.'); return; }
+    PIN = newPin;
+    toast('✅ Settings saved. New PIN is active.');
+  } else {
+    toast('✅ Settings saved.');
+  }
+  save(); render();
+  document.getElementById('set-pin-cur').value = '';
+  document.getElementById('set-pin-new').value = '';
+}
+
+function clearAllData() {
+  if (!confirm('This will delete ALL newsletters, updates, and subscribers. Are you sure?')) return;
+  state = { updates:[], newsletters:[], subscribers:[], emailsSent:0, totalRecipients:0, lastSent:null };
+  save(); render();
+  toast('All data cleared.');
+}
+
+// ─── NAV ─────────────────────────────────────────────────
+let adminOpen = false;
+function toggleAdmin() {
+  adminOpen = !adminOpen;
+  const btn = document.getElementById('adminBtn');
+  if (adminOpen) {
+    btn.classList.add('on');
+    document.querySelectorAll('.pg').forEach(p => p.classList.remove('on'));
+    document.querySelectorAll('.ntab').forEach(t => t.classList.remove('on'));
+    document.getElementById('pg-admin').classList.add('on');
+    document.getElementById('pin-wall').style.display = 'block';
+    document.getElementById('admin-panel').style.display = 'none';
+    document.getElementById('pinIn').value = '';
+    document.getElementById('pinErr').style.display = 'none';
+  } else {
+    btn.classList.remove('on');
+    goPage('updates', document.querySelector('.ntab'));
+  }
+}
+
+function goPage(p, el) {
+  adminOpen = false;
+  document.getElementById('adminBtn').classList.remove('on');
+  document.querySelectorAll('.pg').forEach(x => x.classList.remove('on'));
+  document.querySelectorAll('.ntab').forEach(x => x.classList.remove('on'));
+  document.getElementById('pg-' + p).classList.add('on');
+  if (el) el.classList.add('on');
+}
+
+function chkPin(v) {
+  if (v.length === 4) {
+    if (v === PIN) {
+      document.getElementById('pin-wall').style.display = 'none';
+      document.getElementById('admin-panel').style.display = 'block';
+      document.getElementById('set-name').value = hubName;
+    } else {
+      document.getElementById('pinErr').style.display = 'block';
+      document.getElementById('pinIn').value = '';
+    }
+  } else {
+    document.getElementById('pinErr').style.display = 'none';
+  }
+}
+
+// ─── UTILS ───────────────────────────────────────────────
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function fmtDate(d) {
+  return d.toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+}
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('on');
+  setTimeout(() => t.classList.remove('on'), 3200);
+}
+
+// ─── INIT ─────────────────────────────────────────────────
+load();
+</script>
+</body>
+</html>
